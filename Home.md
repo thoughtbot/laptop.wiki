@@ -1,23 +1,62 @@
 Put your personal customizations in `~/.laptop.local`.
-For example, your `~/.laptop.local` might look like this:
+Write your customizations such that they can be run safely more than once.
+See the [`mac`][mac] and [`linux`][linux] scripts for examples.
 
-    #!/bin/sh
+`brew_install_or_upgrade`, `fancy_echo` and other functions from
+`mac` and `linux` are available for use in ~/.laptop.local.
 
-    brew tap caskroom/cask
-    brew install brew-cask
+[mac]: https://github.com/thoughtbot/laptop/blob/master/mac
+[linux]: https://github.com/thoughtbot/laptop/blob/master/linux
 
-    brew cask install dropbox
-    brew cask install google-chrome
-    brew cask install rdio
+Below are some example functions written by the community.
 
-You should write your customizations such that they can be run safely more than
-once. See the `mac` and `linux` scripts for examples.
+## Git
 
-Community Customizations
-========================
+```bash
+git_clone_or_pull() {
+  local REPOSRC=$1
+  local LOCALREPO=$2
+  local LOCALREPO_VC_DIR=$LOCALREPO/.git
+  if [[ ! -d "$LOCALREPO_VC_DIR" ]]; then
+    git clone --recursive $REPOSRC $LOCALREPO
+  else
+    pushd $LOCALREPO
+    git pull $REPOSRC && git submodule update --init --recursive
+    popd
+  fi
+}
+```
 
-Name | Description
----- | -----------
-[git_clone_or_pull](https://gist.github.com/gtramontina/34fd3223ff754f13df56) | Useful to clone (if first time) or pull updates
-[brew cask](https://gist.github.com/gtramontina/9579ff54a232dc283282) | Adds `brew cask` taps
-[brew_cask_install](https://gist.github.com/gtramontina/920778416819e755e2ff) | Helper function, ala `brew_install_or_upgrade`, for `brew cask`. It requires `brew cask` taps
+## Homebrew Cask
+
+```bash
+brew_cask_expand_alias() {
+  brew cask info "$1" 2>/dev/null | head -1 | awk '{gsub(/:/, ""); print $1}'
+}
+
+brew_cask_is_installed() {
+  local NAME=$(brew_cask_expand_alias "$1")
+  brew cask list -1 | grep -Fqx "$NAME"
+}
+
+brew_cask_install() {
+  if ! brew_cask_is_installed "$1"; then
+    brew cask install "$@"
+  fi
+}
+
+brew_cask_install_or_upgrade() {
+  if brew_cask_is_installed "$1"; then
+    echo "$1 is already installed, brew cask upgrade is not yet implemented"
+  else
+    brew cask install "$@"
+  fi
+}
+
+brew tap caskroom/cask
+brew_install_or_upgrade 'brew-cask'
+
+brew_cask_install_or_upgrade 'dropbox'
+brew_cask_install_or_upgrade 'google-chrome'
+brew_cask_install_or_upgrade 'rdio'
+```
