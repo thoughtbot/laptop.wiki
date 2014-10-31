@@ -1,12 +1,10 @@
 Put your personal customizations in `~/.laptop.local`.
 Write your customizations such that they can be run safely more than once.
-See the [`mac`][mac] and [`linux`][linux] scripts for examples.
 
 `brew_install_or_upgrade`, `fancy_echo` and other functions from
-`mac` and `linux` are available for use in ~/.laptop.local.
+[`mac`][mac] are available for use in ~/.laptop.local.
 
 [mac]: https://github.com/thoughtbot/laptop/blob/master/mac
-[linux]: https://github.com/thoughtbot/laptop/blob/master/linux
 
 Below are some example functions written by the community.
 
@@ -57,6 +55,6 @@ brew tap caskroom/cask
 brew_install_or_upgrade 'brew-cask'
 
 brew_cask_install_or_upgrade 'dropbox'
-brew_cask_install_or_upgrade 'google-chrome'
+brew_cask_install 'google-chrome'
 brew_cask_install_or_upgrade 'rdio'
 ```
